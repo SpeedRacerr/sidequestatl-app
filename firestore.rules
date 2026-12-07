@@ -1,0 +1,11 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Signed-in users can read quests. Nobody can change them from the app;
+    // quests are edited in the Firebase console.
+    match /quests/{questId} {
+      allow read: if request.auth != null;
+      allow write: if false;
+    }
+  }
+}

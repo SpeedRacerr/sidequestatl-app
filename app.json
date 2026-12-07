@@ -1,0 +1,21 @@
+{
+  "expo": {
+    "name": "SideQuestATL",
+    "slug": "sidequestatl-app",
+    "version": "0.1.0",
+    "orientation": "portrait",
+    "scheme": "sidequestatl",
+    "userInterfaceStyle": "light",
+    "ios": {
+      "bundleIdentifier": "com.sidequestatl.app"
+    },
+    "android": {
+      "package": "com.sidequestatl.app"
+    },
+    "plugins": ["expo-router"],
+    "experiments": {
+      "typedRoutes": true,
+      "reactCompiler": true
+    }
+  }
+}
