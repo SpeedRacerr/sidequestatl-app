@@ -69,7 +69,7 @@ export function AuthScreen() {
     <KeyboardAvoidingView style={styles.screen} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
       <View style={styles.inner}>
         <Text style={styles.name}>SideQuestATL</Text>
-        <Text style={styles.tagline}>Do Good. Shop Local. Get Rewarded.</Text>
+        <Text style={styles.tagline} numberOfLines={1} adjustsFontSizeToFit>Do Good. Shop Local. Get Rewarded.</Text>
 
         <TextInput
           style={styles.input}
