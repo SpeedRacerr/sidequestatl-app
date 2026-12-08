@@ -14,5 +14,11 @@ export function weekRangeLabel(now: Date = new Date()): string {
   return `Week of ${startLabel} – ${endLabel}`;
 }
 
+export function expiresLabel(now: Date = new Date()): string {
+  const end = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  end.setDate(end.getDate() + ((7 - end.getDay()) % 7));
+  return `Expires ${MONTHS[end.getMonth()]} ${end.getDate()}`;
+}
+
 // Placeholder until the weekly bonus is stored in Firebase alongside the quests.
 export const BONUS_REWARD = 'Free Wine & Paint ATL Experience';

@@ -1,4 +1,5 @@
-import { ActivityIndicator, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Link } from 'expo-router';
+import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useQuests, type Quest } from '@/lib/quests';
@@ -8,21 +9,24 @@ import { BONUS_REWARD, weekRangeLabel } from '@/lib/week';
 function QuestRow({ quest, last }: { quest: Quest; last: boolean }) {
   const tint = quest.category === 'personal' ? colors.teal50 : colors.amber50;
   return (
-    <View style={[styles.row, !last && styles.rowBorder]}>
-      <View style={styles.iconPair}>
-        <View style={[styles.icon, { backgroundColor: tint }]}>
-          <Text style={styles.iconText}>{quest.questIcon}</Text>
+    <Link href={{ pathname: '/quest/[id]', params: { id: quest.id } }} asChild>
+      <Pressable style={({ pressed }) => [styles.row, !last && styles.rowBorder, pressed && styles.rowPressed]}>
+        <View style={styles.iconPair}>
+          <View style={[styles.icon, { backgroundColor: tint }]}>
+            <Text style={styles.iconText}>{quest.questIcon}</Text>
+          </View>
+          <Text style={styles.arrow}>→</Text>
+          <View style={[styles.icon, { backgroundColor: tint }]}>
+            <Text style={styles.iconText}>{quest.rewardIcon}</Text>
+          </View>
         </View>
-        <Text style={styles.arrow}>→</Text>
-        <View style={[styles.icon, { backgroundColor: tint }]}>
-          <Text style={styles.iconText}>{quest.rewardIcon}</Text>
+        <View style={styles.rowText}>
+          <Text style={styles.questName}>{quest.title}</Text>
+          <Text style={styles.questReward}>Reward: {quest.reward}</Text>
         </View>
-      </View>
-      <View style={styles.rowText}>
-        <Text style={styles.questName}>{quest.title}</Text>
-        <Text style={styles.questReward}>Reward: {quest.reward}</Text>
-      </View>
-    </View>
+        <Text style={styles.chevron}>›</Text>
+      </Pressable>
+    </Link>
   );
 }
 
@@ -146,6 +150,8 @@ const styles = StyleSheet.create({
   },
   card: { backgroundColor: colors.surface, borderRadius: 13, borderWidth: StyleSheet.hairlineWidth, borderColor: colors.border },
   row: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 12, paddingVertical: 12 },
+  rowPressed: { backgroundColor: 'rgba(0,0,0,0.04)' },
+  chevron: { fontSize: 22, color: 'rgba(0,0,0,0.25)', marginLeft: 8 },
   rowBorder: { borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: colors.border },
   iconPair: { flexDirection: 'row', alignItems: 'center' },
   icon: { width: 34, height: 34, borderRadius: 8, alignItems: 'center', justifyContent: 'center' },

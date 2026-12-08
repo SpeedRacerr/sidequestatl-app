@@ -1,0 +1,155 @@
+{
+  "quests": [
+    {
+      "id": "donate-canned-food",
+      "order": 1,
+      "category": "community",
+      "title": "Donate Canned Food",
+      "reward": "50% Off a Large Pizza",
+      "questIcon": "🥫",
+      "rewardIcon": "🍕",
+      "checklistTitle": "What to Bring",
+      "checklist": [
+        { "icon": "🥫", "text": "One or More Cans of Food to Donate" },
+        { "icon": "📱", "text": "Your Phone to Scan the Quest Completion QR Code" },
+        { "icon": "😊", "text": "A Friendly Hello for the Staff — They're Part of the Quest Too!" }
+      ],
+      "steps": [
+        "Bring One or More Cans of Food to Donate at Any of the Participating Pizza Restaurants Below",
+        "When Ordering, Tell Staff You're on a SideQuestATL Quest and Hand Over Your Canned Food Donation",
+        "Fill in the Number of Cans Donated and Donation Location Question Fields Below",
+        "Staff Will Show You Their Quest QR Card — Tap \"Scan QR Code\" Below or Open QR Scanner in the Nav",
+        "Quest Complete! Staff Will Now Apply Your 50% Discount to Your Order on the Spot!",
+        "💃 Dance 🕺"
+      ],
+      "locations": [
+        { "name": "Sample Pizza Co.", "address": "123 Example St, Chamblee" },
+        { "name": "Placeholder Pizzeria", "address": "456 Example Ave, Chamblee" },
+        { "name": "Demo Slice House", "address": "789 Example Rd, Chamblee" }
+      ],
+      "locationsNote": "Locations Accept Donations During Normal Business Hours"
+    },
+    {
+      "id": "donate-pet-food",
+      "order": 2,
+      "category": "community",
+      "title": "Donate Pet Food",
+      "reward": "Free House Coffee",
+      "questIcon": "🐶",
+      "rewardIcon": "☕",
+      "checklistTitle": "What to Bring",
+      "checklist": [
+        { "icon": "🐶", "text": "One Bag or Can of Dog or Cat Food to Donate" },
+        { "icon": "📱", "text": "Your Phone to Scan the Quest Completion QR Code" },
+        { "icon": "😊", "text": "A Friendly Hello for the Staff — They're Part of the Quest Too!" }
+      ],
+      "steps": [
+        "Bring Dog or Cat Food to Donate at Any of the Participating Coffee Shops Below",
+        "When Ordering, Tell Staff You're on a SideQuestATL Quest and Hand Over Your Pet Food Donation",
+        "Fill in the Number of Items Donated and Donation Location Question Fields Below",
+        "Staff Will Show You Their Quest QR Card — Tap \"Scan QR Code\" Below or Open QR Scanner in the Nav",
+        "Quest Complete! Staff Will Now Hand You Your Free House Coffee!",
+        "💃 Dance 🕺"
+      ],
+      "locations": [
+        { "name": "Sample Coffee Co.", "address": "123 Example St, Chamblee" },
+        { "name": "Placeholder Roasters", "address": "456 Example Ave, Chamblee" }
+      ],
+      "locationsNote": "Locations Accept Donations During Normal Business Hours"
+    },
+    {
+      "id": "write-a-thank-you-letter",
+      "order": 3,
+      "category": "community",
+      "title": "Write a Thank You Letter",
+      "reward": "Free Draft Beer",
+      "questIcon": "✉️",
+      "rewardIcon": "🍺",
+      "checklistTitle": "What to Bring",
+      "checklist": [
+        { "icon": "✉️", "text": "Your Finished Thank You Letter" },
+        { "icon": "📱", "text": "Your Phone to Scan the Quest Completion QR Code" },
+        { "icon": "😊", "text": "A Friendly Hello for the Staff — They're Part of the Quest Too!" }
+      ],
+      "steps": [
+        "Write a Thank You Letter and Bring It to Any of the Participating Breweries Below",
+        "When Ordering, Tell Staff You're on a SideQuestATL Quest and Hand Over Your Letter",
+        "Fill in the Number of Letters Donated and Donation Location Question Fields Below",
+        "Staff Will Show You Their Quest QR Card — Tap \"Scan QR Code\" Below or Open QR Scanner in the Nav",
+        "Quest Complete! Staff Will Now Pour Your Free Draft Beer!",
+        "💃 Dance 🕺"
+      ],
+      "locations": [
+        { "name": "Sample Brewing Co.", "address": "123 Example St, Chamblee" },
+        { "name": "Placeholder Taproom", "address": "456 Example Ave, Chamblee" }
+      ],
+      "locationsNote": "Locations Accept Letters During Normal Business Hours. Must Be 21 or Older for the Reward."
+    },
+    {
+      "id": "tell-a-friend",
+      "order": 4,
+      "category": "personal",
+      "title": "Tell a Friend You Appreciate Them",
+      "reward": "50% Off Ice Cream",
+      "questIcon": "❤️",
+      "rewardIcon": "🍦",
+      "checklistTitle": "What to Do",
+      "checklist": [
+        { "icon": "❤️", "text": "Think of a Friend or Family Member Who Means a Lot to You" },
+        { "icon": "💬", "text": "Tell Them Why You Appreciate Them — Call, Text or Say It in Person" },
+        { "icon": "🍦", "text": "Come Back and Complete the Quest to Earn 50% Off Ice Cream" }
+      ],
+      "steps": [],
+      "rewardNote": "Redeemable at Participating Ice Cream Shops",
+      "locations": [
+        { "name": "Sample Creamery", "address": "123 Example St, Chamblee" },
+        { "name": "Placeholder Scoops", "address": "456 Example Ave, Chamblee" }
+      ],
+      "locationsNote": ""
+    },
+    {
+      "id": "weekly-goal",
+      "order": 5,
+      "category": "personal",
+      "title": "Write Down a Weekly Goal",
+      "reward": "Free Donut",
+      "questIcon": "🎯",
+      "rewardIcon": "🍩",
+      "checklistTitle": "What to Do",
+      "checklist": [
+        { "icon": "🎯", "text": "Think of One Meaningful Goal You'd Like to Reach This Week" },
+        { "icon": "✏️", "text": "Write It Down, or Take a Photo of It Written on Paper" },
+        { "icon": "🍩", "text": "Complete the Quest to Earn Your Free Donut" }
+      ],
+      "steps": [],
+      "rewardNote": "Redeemable at Participating Donut Shops",
+      "locations": [
+        { "name": "Sample Donuts", "address": "123 Example St, Chamblee" },
+        { "name": "Placeholder Doughnut Co.", "address": "456 Example Ave, Chamblee" }
+      ],
+      "locationsNote": ""
+    },
+    {
+      "id": "random-act-of-kindness",
+      "order": 6,
+      "category": "personal",
+      "title": "A Random Act of Kindness",
+      "reward": "25% Off Yoga or Pilates Class",
+      "questIcon": "🤝",
+      "rewardIcon": "🧘",
+      "checklistTitle": "What to Do",
+      "checklist": [
+        { "icon": "🤝", "text": "Do Something Kind for a Neighbor or a Stranger" },
+        { "icon": "✏️", "text": "Write a Sentence About What You Did, or Snap a Photo" },
+        { "icon": "🧘", "text": "Complete the Quest to Earn 25% Off a Yoga or Pilates Class" }
+      ],
+      "steps": [],
+      "rewardNote": "Redeemable at Participating Studios",
+      "locations": [
+        { "name": "Sample Yoga Studio", "address": "123 Example St, Chamblee" },
+        { "name": "Placeholder Pilates", "address": "456 Example Ave, Chamblee" }
+      ],
+      "locationsNote": ""
+    }
+  ]
+}
