@@ -1,14 +1,17 @@
 import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
+import { useState } from 'react';
 import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
 
 import { AuthScreen } from '@/components/auth-screen';
+import { WelcomeScreen } from '@/components/welcome-screen';
 import { AuthProvider, useAuth } from '@/lib/auth-context';
 import { isFirebaseConfigured } from '@/lib/firebase';
 import { colors } from '@/lib/theme';
 
 function Gate() {
   const { user, loading } = useAuth();
+  const [started, setStarted] = useState(false);
 
   if (!isFirebaseConfigured) {
     return (
@@ -26,7 +29,7 @@ function Gate() {
     );
   }
   if (!user) {
-    return <AuthScreen />;
+    return started ? <AuthScreen onBack={() => setStarted(false)} /> : <WelcomeScreen onGetStarted={() => setStarted(true)} />;
   }
   return <Stack screenOptions={{ headerShown: false }} />;
 }

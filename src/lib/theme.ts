@@ -4,6 +4,7 @@ export const colors = {
   purple600: '#534AB7',
   purple200: '#AFA9EC',
   purple50: '#EEEDFE',
+  teal800: '#085041',
   teal400: '#1D9E75',
   teal50: '#E1F5EE',
   green600: '#3B6D11',

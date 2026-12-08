@@ -37,7 +37,7 @@ function friendlyError(err: unknown): string {
   }
 }
 
-export function AuthScreen() {
+export function AuthScreen({ onBack }: { onBack?: () => void }) {
   const [mode, setMode] = useState<'signin' | 'signup'>('signin');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -113,6 +113,12 @@ export function AuthScreen() {
           hitSlop={12}>
           <Text style={styles.switch}>{isSignup ? 'Already have an account? Sign in' : 'New here? Create an account'}</Text>
         </Pressable>
+
+        {onBack ? (
+          <Pressable onPress={onBack} hitSlop={12}>
+            <Text style={styles.back}>← Back</Text>
+          </Pressable>
+        ) : null}
       </View>
     </KeyboardAvoidingView>
   );
@@ -145,4 +151,5 @@ const styles = StyleSheet.create({
   buttonBusy: { opacity: 0.7 },
   buttonText: { color: '#fff', fontSize: 16, fontWeight: '600' },
   switch: { color: colors.purple200, fontSize: 14, textAlign: 'center', marginTop: 20 },
+  back: { color: 'rgba(255,255,255,0.55)', fontSize: 14, textAlign: 'center', marginTop: 18 },
 });
