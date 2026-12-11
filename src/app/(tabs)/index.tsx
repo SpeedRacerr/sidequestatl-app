@@ -1,4 +1,4 @@
-import { Link } from 'expo-router';
+import { useRouter } from 'expo-router';
 import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -7,10 +7,12 @@ import { colors } from '@/lib/theme';
 import { BONUS_REWARD, weekRangeLabel } from '@/lib/week';
 
 function QuestRow({ quest, last }: { quest: Quest; last: boolean }) {
+  const router = useRouter();
   const tint = quest.category === 'personal' ? colors.teal50 : colors.amber50;
   return (
-    <Link href={{ pathname: '/quest/[id]', params: { id: quest.id } }} asChild>
-      <Pressable style={({ pressed }) => [styles.row, !last && styles.rowBorder, pressed && styles.rowPressed]}>
+    <Pressable
+      onPress={() => router.push({ pathname: '/quest/[id]', params: { id: quest.id } })}
+      style={({ pressed }) => [styles.row, !last && styles.rowBorder, pressed && styles.rowPressed]}>
         <View style={styles.iconPair}>
           <View style={[styles.icon, { backgroundColor: tint }]}>
             <Text style={styles.iconText}>{quest.questIcon}</Text>
@@ -24,9 +26,7 @@ function QuestRow({ quest, last }: { quest: Quest; last: boolean }) {
           <Text style={styles.questName}>{quest.title}</Text>
           <Text style={styles.questReward}>Reward: {quest.reward}</Text>
         </View>
-        <Text style={styles.chevron}>›</Text>
-      </Pressable>
-    </Link>
+    </Pressable>
   );
 }
 
@@ -151,7 +151,6 @@ const styles = StyleSheet.create({
   card: { backgroundColor: colors.surface, borderRadius: 13, borderWidth: StyleSheet.hairlineWidth, borderColor: colors.border },
   row: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 12, paddingVertical: 12 },
   rowPressed: { backgroundColor: 'rgba(0,0,0,0.04)' },
-  chevron: { fontSize: 22, color: 'rgba(0,0,0,0.25)', marginLeft: 8 },
   rowBorder: { borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: colors.border },
   iconPair: { flexDirection: 'row', alignItems: 'center' },
   icon: { width: 34, height: 34, borderRadius: 8, alignItems: 'center', justifyContent: 'center' },
