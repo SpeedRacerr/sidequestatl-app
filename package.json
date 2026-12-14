@@ -41,7 +41,8 @@
     "web": "expo start --web",
     "lint": "expo lint",
     "check-content": "node scripts/load-content.mjs --check",
-    "load-content": "node scripts/load-content.mjs"
+    "load-content": "node scripts/load-content.mjs",
+    "deploy-rules": "node scripts/deploy-rules.mjs"
   },
   "private": true
 }

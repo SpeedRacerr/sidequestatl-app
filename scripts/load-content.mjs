@@ -5,18 +5,12 @@
 //
 // Needs a Firebase service account key in the project folder (never committed):
 // Firebase console > Project settings > Service accounts > Generate new private key.
-import { readdir, readFile } from 'node:fs/promises';
+import { readFile } from 'node:fs/promises';
 import path from 'node:path';
-import { fileURLToPath } from 'node:url';
 
-const EXPECTED_PROJECT = 'sidequestatl-ccbc6';
-const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+import { connect, fail, root } from './admin.mjs';
+
 const checkOnly = process.argv.includes('--check');
-
-function fail(message) {
-  console.error(`\nStopped: ${message}\n`);
-  process.exit(1);
-}
 
 function validate(quests) {
   const problems = [];
@@ -65,16 +59,8 @@ if (problems.length > 0) {
 console.log(`Content file looks good: ${quests.length} quests.`);
 if (checkOnly) process.exit(0);
 
-const files = await readdir(root);
-const keyFile = files.find((f) => f === 'service-account.json') ?? files.find((f) => f.includes('firebase-adminsdk') && f.endsWith('.json'));
-if (!keyFile) fail('no service account key found in the project folder. See the README for how to download one.');
-
-const key = JSON.parse(await readFile(path.join(root, keyFile), 'utf8'));
-if (key.project_id !== EXPECTED_PROJECT) fail(`the key is for project "${key.project_id}", expected "${EXPECTED_PROJECT}".`);
-
-const { initializeApp, cert } = await import('firebase-admin/app');
+await connect();
 const { getFirestore } = await import('firebase-admin/firestore');
-initializeApp({ credential: cert(key) });
 const db = getFirestore();
 
 const collection = db.collection('quests');

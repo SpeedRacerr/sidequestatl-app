@@ -1,7 +1,9 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { useState } from 'react';
+import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { completePersonalQuest, useCompletions, type Completion } from '@/lib/completions';
 import { useQuests, type Quest } from '@/lib/quests';
 import { colors } from '@/lib/theme';
 import { expiresLabel } from '@/lib/week';
@@ -14,13 +16,80 @@ function SectionLabel({ children }: { children: string }) {
   return <Text style={styles.sectionLabel}>{children}</Text>;
 }
 
-function Details({ quest }: { quest: Quest }) {
+function PersonalSubmit({ quest }: { quest: Quest }) {
+  const [text, setText] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  async function submit() {
+    const trimmed = text.trim();
+    if (!trimmed) {
+      setError('Write a few words first.');
+      return;
+    }
+    setBusy(true);
+    setError(null);
+    try {
+      await completePersonalQuest(quest, trimmed);
+    } catch {
+      setError("Couldn't save your quest. Check your connection and try again.");
+      setBusy(false);
+    }
+  }
+
+  return (
+    <>
+      <SectionLabel>Your Entry</SectionLabel>
+      <TextInput
+        style={styles.entryInput}
+        placeholder="Write a sentence or two about it"
+        placeholderTextColor={colors.textLight}
+        multiline
+        maxLength={2000}
+        value={text}
+        onChangeText={(t) => {
+          setText(t);
+          setError(null);
+        }}
+      />
+      <Text style={styles.entryHint}>Saved to Your Personal Quest Diary</Text>
+      {error ? <Text style={styles.entryError}>{error}</Text> : null}
+      <Pressable style={[styles.cta, styles.ctaPersonal, busy && styles.ctaBusy]} onPress={submit} disabled={busy}>
+        {busy ? <ActivityIndicator color="#fff" /> : <Text style={styles.ctaText}>Complete Quest</Text>}
+      </Pressable>
+    </>
+  );
+}
+
+function CompletedCard({ quest, completion }: { quest: Quest; completion: Completion }) {
+  return (
+    <View style={styles.done}>
+      <View style={styles.doneCheck}>
+        <Text style={styles.doneCheckText}>✓</Text>
+      </View>
+      <Text style={styles.doneTitle}>Quest Complete!</Text>
+      <Text style={styles.doneBody}>
+        Show This Screen at a Participating Location to Claim Your {quest.reward}.
+      </Text>
+      {completion.text ? (
+        <View style={styles.doneEntry}>
+          <Text style={styles.doneEntryLabel}>Your Entry</Text>
+          <Text style={styles.doneEntryText}>{completion.text}</Text>
+        </View>
+      ) : null}
+    </View>
+  );
+}
+
+function Details({ quest, completion, completionsLoading }: { quest: Quest; completion?: Completion; completionsLoading: boolean }) {
   const router = useRouter();
   const community = quest.category === 'community';
   const accent = community ? colors.purple600 : colors.green600;
 
   return (
     <>
+      {completion ? <CompletedCard quest={quest} completion={completion} /> : null}
+
       <View style={styles.banner}>
         <View style={styles.bannerIcon}>
           <Text style={styles.bannerEmoji}>{quest.rewardIcon}</Text>
@@ -67,11 +136,13 @@ function Details({ quest }: { quest: Quest }) {
         </>
       ) : null}
 
-      {community ? (
+      {community && !completion ? (
         <Pressable style={[styles.cta, { backgroundColor: accent }]} onPress={() => router.navigate('/scanner')}>
           <Text style={styles.ctaText}>📷 Scan QR Code</Text>
         </Pressable>
       ) : null}
+
+      {!community && !completion && !completionsLoading ? <PersonalSubmit quest={quest} /> : null}
 
       {quest.locations.length > 0 ? (
         <>
@@ -100,6 +171,8 @@ export default function QuestDetail() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const { quests, loading, error } = useQuests();
   const quest = quests.find((q) => q.id === id);
+  const { byQuest, loading: completionsLoading } = useCompletions();
+  const completion = quest ? byQuest[quest.id] : undefined;
 
   const heroColor = quest?.category === 'personal' ? colors.green600 : colors.purple900;
   const eyebrow = quest ? `${quest.category === 'personal' ? 'Personal' : 'Community'} Quest · Details` : 'Quest Details';
@@ -121,7 +194,10 @@ export default function QuestDetail() {
         </View>
       </View>
 
-      <ScrollView contentContainerStyle={[styles.body, { paddingBottom: insets.bottom + 24 }]}>
+      <ScrollView
+        contentContainerStyle={[styles.body, { paddingBottom: insets.bottom + 24 }]}
+        keyboardShouldPersistTaps="handled"
+        automaticallyAdjustKeyboardInsets>
         {loading ? <ActivityIndicator color={colors.purple600} style={styles.spinner} /> : null}
         {!loading && !quest ? (
           <View style={styles.card}>
@@ -129,7 +205,7 @@ export default function QuestDetail() {
             <Text style={styles.missingBody}>{error ?? 'Head back to see this week’s quests.'}</Text>
           </View>
         ) : null}
-        {quest ? <Details quest={quest} /> : null}
+        {quest ? <Details quest={quest} completion={completion} completionsLoading={completionsLoading} /> : null}
       </ScrollView>
     </View>
   );
@@ -220,6 +296,45 @@ const styles = StyleSheet.create({
   stepNumTextFun: { color: colors.green600 },
   stepText: { flex: 1, fontSize: 14, color: colors.textMid, lineHeight: 20, paddingTop: 2 },
   cta: { borderRadius: 12, paddingVertical: 14, alignItems: 'center', marginBottom: 16 },
+  ctaPersonal: { backgroundColor: colors.green600, minHeight: 50, justifyContent: 'center' },
+  ctaBusy: { opacity: 0.7 },
+  entryInput: {
+    backgroundColor: colors.surface,
+    borderRadius: 12,
+    borderWidth: StyleSheet.hairlineWidth,
+    borderColor: 'rgba(0,0,0,0.2)',
+    padding: 12,
+    minHeight: 96,
+    fontSize: 15,
+    lineHeight: 21,
+    color: colors.text,
+    textAlignVertical: 'top',
+  },
+  entryHint: { fontSize: 12, color: colors.textLight, textAlign: 'center', marginTop: 6, marginBottom: 10 },
+  entryError: { fontSize: 13, color: colors.red, textAlign: 'center', marginBottom: 10 },
+  done: { backgroundColor: colors.teal50, borderRadius: 13, padding: 16, alignItems: 'center', marginBottom: 14 },
+  doneCheck: {
+    width: 46,
+    height: 46,
+    borderRadius: 23,
+    backgroundColor: colors.teal400,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginBottom: 8,
+  },
+  doneCheckText: { color: '#fff', fontSize: 22, fontWeight: '700' },
+  doneTitle: { fontSize: 17, fontWeight: '600', color: colors.teal800 },
+  doneBody: { fontSize: 13, color: colors.teal800, textAlign: 'center', lineHeight: 19, marginTop: 4 },
+  doneEntry: { alignSelf: 'stretch', backgroundColor: colors.surface, borderRadius: 10, padding: 12, marginTop: 12 },
+  doneEntryLabel: {
+    fontSize: 11,
+    fontWeight: '600',
+    letterSpacing: 0.9,
+    textTransform: 'uppercase',
+    color: colors.textLight,
+    marginBottom: 4,
+  },
+  doneEntryText: { fontSize: 14, color: colors.text, lineHeight: 20, fontStyle: 'italic' },
   ctaText: { color: '#fff', fontSize: 15, fontWeight: '600' },
   location: {
     flexDirection: 'row',

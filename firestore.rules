@@ -2,10 +2,32 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
     // Signed-in users can read quests. Nobody can change them from the app;
-    // quests are edited in the Firebase console.
+    // quests are loaded with npm run load-content.
     match /quests/{questId} {
       allow read: if request.auth != null;
       allow write: if false;
+    }
+
+    // Each person's completions live under their own user id.
+    // The app may only record personal quests, once per quest per week.
+    // Community quest completions will be written by the server after a QR scan.
+    match /users/{userId}/completions/{completionId} {
+      allow read: if request.auth != null && request.auth.uid == userId;
+      allow create: if request.auth != null
+        && request.auth.uid == userId
+        && request.resource.data.keys().hasAll(['questId', 'weekId', 'category', 'title', 'reward', 'questIcon', 'rewardIcon', 'text', 'completedAt'])
+        && request.resource.data.keys().hasOnly(['questId', 'weekId', 'category', 'title', 'reward', 'questIcon', 'rewardIcon', 'text', 'completedAt'])
+        && request.resource.data.category == 'personal'
+        && request.resource.data.questId is string
+        && request.resource.data.weekId is string
+        && request.resource.data.weekId.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$')
+        && completionId == request.resource.data.weekId + '_' + request.resource.data.questId
+        && request.resource.data.text is string
+        && request.resource.data.text.size() > 0
+        && request.resource.data.text.size() <= 2000
+        && request.resource.data.completedAt == request.time
+        && get(/databases/$(database)/documents/quests/$(request.resource.data.questId)).data.category == 'personal';
+      allow update, delete: if false;
     }
   }
 }

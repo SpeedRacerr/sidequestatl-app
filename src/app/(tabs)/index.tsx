@@ -2,11 +2,12 @@ import { useRouter } from 'expo-router';
 import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { useCompletions } from '@/lib/completions';
 import { useQuests, type Quest } from '@/lib/quests';
 import { colors } from '@/lib/theme';
 import { BONUS_REWARD, weekRangeLabel } from '@/lib/week';
 
-function QuestRow({ quest, last }: { quest: Quest; last: boolean }) {
+function QuestRow({ quest, last, complete }: { quest: Quest; last: boolean; complete: boolean }) {
   const router = useRouter();
   const tint = quest.category === 'personal' ? colors.teal50 : colors.amber50;
   return (
@@ -26,18 +27,23 @@ function QuestRow({ quest, last }: { quest: Quest; last: boolean }) {
           <Text style={styles.questName}>{quest.title}</Text>
           <Text style={styles.questReward}>Reward: {quest.reward}</Text>
         </View>
+        {complete ? (
+          <View style={styles.badge}>
+            <Text style={styles.badgeText}>✓ Complete</Text>
+          </View>
+        ) : null}
     </Pressable>
   );
 }
 
-function Section({ label, quests }: { label: string; quests: Quest[] }) {
+function Section({ label, quests, done }: { label: string; quests: Quest[]; done: Record<string, unknown> }) {
   if (quests.length === 0) return null;
   return (
     <View style={styles.section}>
       <Text style={styles.sectionLabel}>{label}</Text>
       <View style={styles.card}>
         {quests.map((q, i) => (
-          <QuestRow key={q.id} quest={q} last={i === quests.length - 1} />
+          <QuestRow key={q.id} quest={q} last={i === quests.length - 1} complete={q.id in done} />
         ))}
       </View>
     </View>
@@ -60,9 +66,9 @@ export default function WeeklyQuests() {
   const community = quests.filter((q) => q.category === 'community');
   const personal = quests.filter((q) => q.category === 'personal');
 
-  // Completions are tracked starting with the personal quests milestone.
-  const done = 0;
+  const { byQuest } = useCompletions();
   const total = quests.length;
+  const done = quests.filter((q) => q.id in byQuest).length;
 
   return (
     <View style={styles.screen}>
@@ -95,8 +101,8 @@ export default function WeeklyQuests() {
           </View>
         ) : null}
 
-        <Section label="Community Quests" quests={community} />
-        <Section label="Personal Quests" quests={personal} />
+        <Section label="Community Quests" quests={community} done={byQuest} />
+        <Section label="Personal Quests" quests={personal} done={byQuest} />
 
         {total > 0 ? (
           <View style={styles.bonus}>
@@ -150,6 +156,8 @@ const styles = StyleSheet.create({
   },
   card: { backgroundColor: colors.surface, borderRadius: 13, borderWidth: StyleSheet.hairlineWidth, borderColor: colors.border },
   row: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 12, paddingVertical: 12 },
+  badge: { backgroundColor: colors.green50, borderRadius: 999, paddingHorizontal: 9, paddingVertical: 4, marginLeft: 8 },
+  badgeText: { color: colors.green600, fontSize: 11, fontWeight: '600' },
   rowPressed: { backgroundColor: 'rgba(0,0,0,0.04)' },
   rowBorder: { borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: colors.border },
   iconPair: { flexDirection: 'row', alignItems: 'center' },
